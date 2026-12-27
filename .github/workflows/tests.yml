@@ -40,3 +40,20 @@ jobs:
           composer require "kiajahan/product-price-reader:*@dev" --no-interaction
           vendor/bin/product-price-reader "$GITHUB_WORKSPACE/tests/fixtures/jsonld-basic.html"
           php -r 'require "vendor/autoload.php"; exit( 129.99 === Kiajahan\PriceReader\PriceReader::read( file_get_contents( $argv[1] ) )->price ? 0 : 1 );' "$GITHUB_WORKSPACE/tests/fixtures/jsonld-basic.html"
+
+  released:
+    name: Install the released version from Packagist
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer
+      - run: |
+          mkdir /tmp/app && cd /tmp/app
+          composer init --name=test/app --no-interaction
+          composer require kiajahan/product-price-reader --no-interaction
+          vendor/bin/product-price-reader "$GITHUB_WORKSPACE/tests/fixtures/jsonld-basic.html"

@@ -18,10 +18,7 @@ $result->inStock;  // true, false, or null when the page doesn't say
 
 ## Install
 
-The package is not on Packagist yet, so tell Composer where it is first:
-
 ```
-composer config repositories.price-reader vcs https://github.com/kiajahan/product-price-reader
 composer require kiajahan/product-price-reader
 ```
 
