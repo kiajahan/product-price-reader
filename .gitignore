@@ -1,0 +1,13 @@
+/vendor/
+composer.lock
+*.zip
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.claude/
+graphify-out/
+.agents/
+.codex/
+AGENTS.md
+CLAUDE.md

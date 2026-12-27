@@ -1,0 +1,27 @@
+{
+    "name": "kiajahan/product-price-reader",
+    "description": "Read the price, currency and stock status from the HTML of a product page. No dependencies, no downloading. Knows Persian digits, toman and rial.",
+    "type": "library",
+    "keywords": ["price", "product", "json-ld", "schema.org", "microdata", "opengraph", "ecommerce", "persian", "toman"],
+    "license": "GPL-2.0-or-later",
+    "authors": [
+        { "name": "Kiamars Jahangiry", "homepage": "https://github.com/kiajahan" }
+    ],
+    "require": {
+        "php": ">=7.4",
+        "ext-dom": "*",
+        "ext-json": "*",
+        "ext-libxml": "*"
+    },
+    "suggest": {
+        "ext-iconv": "Reads pages that are not in UTF-8",
+        "ext-mbstring": "Ignores letter case in every script when matching variants"
+    },
+    "autoload": {
+        "psr-4": { "Kiajahan\\PriceReader\\": "src/" }
+    },
+    "bin": ["bin/product-price-reader"],
+    "scripts": {
+        "test": ["@php tests/test-extractor.php", "@php tests/test-currency.php", "@php tests/test-reader.php"]
+    }
+}

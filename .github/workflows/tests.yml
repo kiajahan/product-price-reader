@@ -1,0 +1,42 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.1', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: dom, json, mbstring, iconv
+          coverage: none
+          tools: composer
+      - run: composer validate --strict
+      - name: PHP syntax check
+        run: |
+          status=0
+          for f in $(git ls-files '*.php') bin/product-price-reader; do
+            php -l "$f" > /dev/null || status=1
+          done
+          exit $status
+      - run: composer test
+      - name: Install it in another project, as a user would
+        run: |
+          mkdir /tmp/app && cd /tmp/app
+          composer init --name=test/app --no-interaction
+          composer config repositories.local "{\"type\":\"path\",\"url\":\"$GITHUB_WORKSPACE\",\"options\":{\"symlink\":false}}"
+          composer require "kiajahan/product-price-reader:*@dev" --no-interaction
+          vendor/bin/product-price-reader "$GITHUB_WORKSPACE/tests/fixtures/jsonld-basic.html"
+          php -r 'require "vendor/autoload.php"; exit( 129.99 === Kiajahan\PriceReader\PriceReader::read( file_get_contents( $argv[1] ) )->price ? 0 : 1 );' "$GITHUB_WORKSPACE/tests/fixtures/jsonld-basic.html"

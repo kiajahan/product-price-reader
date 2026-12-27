@@ -1,0 +1,81 @@
+#!/usr/bin/env php
+<?php
+/**
+ * Read a saved product page and print the result as JSON.
+ */
+
+use Kiajahan\PriceReader\PriceReader;
+
+$autoload = null;
+foreach ( array( $GLOBALS['_composer_autoload_path'] ?? '', __DIR__ . '/../vendor/autoload.php', __DIR__ . '/../../../autoload.php' ) as $file ) {
+	if ( '' !== $file && is_file( $file ) ) {
+		$autoload = $file;
+		break;
+	}
+}
+if ( $autoload ) {
+	require $autoload;
+} else {
+	foreach ( array( 'Currency', 'Extractor', 'Result', 'PriceReader' ) as $class ) {
+		require __DIR__ . '/../src/' . $class . '.php';
+	}
+}
+
+$help = <<<'TXT'
+Read the price, currency and stock status from a saved product page.
+
+Usage:
+  product-price-reader [options] page.html
+  curl -s https://shop.example/product | product-price-reader [options] -
+
+Options:
+  --variant=TEXT        Which variant to read, such as "256GB black" or a SKU
+  --code                The variant is an exact SKU, GTIN or MPN
+  --currency=CODE       Prefer offers in this currency
+  --content-type=TEXT   The page's Content-Type header, if you have it
+  --help                Show this help
+
+Exit codes: 0 price found, 1 no price found, 2 wrong use or unreadable file.
+
+TXT;
+
+$fail = static function ( $message ) {
+	fwrite( STDERR, $message . "\nTry --help.\n" );
+	exit( 2 );
+};
+
+$options = array();
+$files   = array();
+foreach ( array_slice( $argv, 1 ) as $arg ) {
+	if ( '--help' === $arg || '-h' === $arg ) {
+		echo $help;
+		exit( 0 );
+	}
+	if ( '--code' === $arg ) {
+		$options['match'] = PriceReader::MATCH_CODE;
+	} elseif ( preg_match( '/^--(variant|currency|content-type)=(.*)$/s', $arg, $m ) ) {
+		$options[ str_replace( '-', '_', $m[1] ) ] = $m[2];
+	} elseif ( '-' !== $arg && '-' === substr( $arg, 0, 1 ) ) {
+		$fail( "Unknown option: {$arg}" );
+	} else {
+		$files[] = $arg;
+	}
+}
+if ( 1 !== count( $files ) ) {
+	$fail( 'Give one HTML file, or - to read standard input.' );
+}
+if ( '-' !== $files[0] && ! is_file( $files[0] ) ) {
+	$fail( "No such file: {$files[0]}" );
+}
+$html = file_get_contents( '-' === $files[0] ? 'php://stdin' : $files[0] );
+if ( false === $html ) {
+	$fail( "Cannot read: {$files[0]}" );
+}
+
+try {
+	$result = PriceReader::read( $html, $options );
+} catch ( InvalidArgumentException $e ) {
+	$fail( $e->getMessage() );
+}
+echo json_encode( $result, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE ), "\n";
+exit( $result->found() ? 0 : 1 );
