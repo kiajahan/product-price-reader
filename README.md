@@ -30,6 +30,8 @@ In this order, using the first that has a price:
 2. **Meta tags**: `product:price:amount` and `og:price:amount`
 3. **Microdata**: `itemprop="price"`
 
+When an offer lists several prices, such as a list price and a sale price, you get the one customers pay now. Small mistakes in JSON-LD, such as a comma too many or a line break inside a text, are repaired; anything worse is skipped.
+
 It does not run JavaScript and does not search the visible text for something that looks like a price. A page with none of the three gives no price.
 
 ## Pages with several variants
