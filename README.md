@@ -169,6 +169,8 @@ It prints JSON. The exit code is 0 when a price was found, 1 when not, and 2 for
 
 If you download pages, follow each site's terms and its robots.txt, and don't send many requests.
 
+To start from a web address instead of a saved page, see [examples/read-url.php](examples/read-url.php): it downloads the page with curl (http and https only, with a time and size limit) and prints the price, currency and stock status.
+
 ## Speed
 
 `php tools/benchmark.php` times invented pages, so you can repeat it. On a laptop (Intel Core Ultra 7 155H, Windows 11, PHP 8.5):
