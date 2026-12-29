@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.3
+## 0.1.3 (29 December 2026)
 
 - Fixed: `KSh` is read as `KES` (Kenyan shilling). It was returned as `KSH`, which does not exist.
 - Fixed: `lei` gives `null` as the currency, because Romania (`RON`) and Moldova (`MDL`) both use it. It was returned as `LEI`. `currencyText` still holds the text.
