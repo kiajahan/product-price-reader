@@ -2,6 +2,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/kiajahan/product-price-reader)](https://github.com/kiajahan/product-price-reader/releases/latest)
 [![Tests](https://github.com/kiajahan/product-price-reader/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/kiajahan/product-price-reader/actions/workflows/tests.yml)
+[![Packagist](https://img.shields.io/packagist/v/kiajahan/product-price-reader)](https://packagist.org/packages/kiajahan/product-price-reader)
 [![License GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](LICENSE)
 
 Read the **price, currency and availability** from product HTML. Supply a saved page or the response from your own HTTP client. The library makes no network requests and handles Persian digits, rial and toman.
@@ -53,13 +54,54 @@ Any other three letters are passed on as a code, so check `currency` against `Cu
 
 In this order, using the first that has a price:
 
-1. schema.org product data in **JSON-LD**, including `@graph`, `AggregateOffer`, `ProductGroup` variants and price specifications
-2. **Meta tags**: `product:price:amount` and `og:price:amount`, or `product:sale_price:amount` while the sale runs
-3. **Microdata**: `itemprop="price"`
+| | Format | Price from | Also reads | Several variants |
+|---|---|---|---|---|
+| 1 | **JSON-LD** (schema.org) | `Offer`, `AggregateOffer` and price specifications, also inside `@graph` | Currency, stock, name, SKU | Yes, also in a `ProductGroup` |
+| 2 | **Meta tags** | `product:price:amount` and `og:price:amount`, or `product:sale_price:amount` while the sale runs | Currency, stock | No |
+| 3 | **Microdata** (schema.org) | `itemprop="price"` | Currency, stock, name, SKU | Yes |
 
 When an offer lists several prices, such as a list price and a sale price, you get the one customers pay now. Small mistakes in JSON-LD, such as a comma too many or a line break inside a text, are repaired; anything worse is skipped.
 
-It does not run JavaScript and does not search the visible text for something that looks like a price. A page with none of the three gives no price.
+It does not search the visible text for something that looks like a price. A page with none of the three gives no price.
+
+### Pages built with JavaScript
+
+The library reads the HTML you give it and does not run JavaScript. Some shops send an almost empty page and fill in the price in the browser. For those you get `price` `null` and `source` `none`.
+
+To see which kind a page is, open **View page source** in your browser (not the inspector, which shows the finished page) and search for `application/ld+json` or `price:amount`. If the data is missing there, pass in HTML that a headless browser saved after the page had loaded, or use the shop's own product feed or API if it offers one.
+
+## Unclear and unavailable products
+
+**Discontinued or sold out.** Pages often keep the last price, so check `inStock` before you use it.
+
+```php
+$html = '<script type="application/ld+json">{"@type":"Product","name":"Old lamp","offers":{"@type":"Offer",
+  "price":"64.00","priceCurrency":"EUR","availability":"https://schema.org/Discontinued"}}</script>';
+$result = PriceReader::read( $html );
+$result->price;   // 64.0, the price on the page
+$result->inStock; // false: nobody can buy it for that now
+```
+
+**No price on the page.** You get `null`, never 0.
+
+```php
+$html = '<script type="application/ld+json">{"@type":"Product","name":"Desk lamp","offers":{"@type":"Offer",
+  "availability":"https://schema.org/OutOfStock"}}</script>';
+$result = PriceReader::read( $html );
+$result->found(); // false
+$result->price;   // null
+```
+
+**A currency that could be two.** The price is read, but the currency is left to you.
+
+```php
+$html = '<script type="application/ld+json">{"@type":"Product","name":"Desk lamp","offers":{"@type":"Offer",
+  "price":"250","priceCurrency":"lei"}}</script>';
+$result = PriceReader::read( $html );
+$result->price;        // 250.0
+$result->currency;     // null: Romania (RON) or Moldova (MDL)?
+$result->currencyText; // "LEI"
+```
 
 ## Pages with several variants
 
@@ -127,6 +169,20 @@ It prints JSON. The exit code is 0 when a price was found, 1 when not, and 2 for
 
 If you download pages, follow each site's terms and its robots.txt, and don't send many requests.
 
+## Speed
+
+`php tools/benchmark.php` times invented pages, so you can repeat it. On a laptop (Intel Core Ultra 7 155H, Windows 11, PHP 8.5):
+
+| Page | Middle time |
+|---|---|
+| JSON-LD, 100 KB | 0.2 ms |
+| JSON-LD, 1 MB | 2.2 ms |
+| JSON-LD with 100 variants, 100 KB | 0.9 ms |
+| Meta tags, 100 KB | 4.0 ms |
+| Microdata, 100 KB | 4.7 ms |
+
+Downloading the page takes far longer than reading it.
+
 ## Other libraries
 
 - [givetwice/product-info-fetcher](https://packagist.org/packages/givetwice/product-info-fetcher) downloads the page for you and also reads the description and images. It needs PHP 8.4.
@@ -139,6 +195,13 @@ From a checkout of this repository, run `composer test` to check price extractio
 ## Contributing
 
 A page that is read wrongly is the most useful thing you can report. See [CONTRIBUTING.md](CONTRIBUTING.md). You can write in English or Persian.
+
+## Related projects
+
+- [Rival Price Watch](https://github.com/kiajahan/rival-price-watch): a WordPress plugin that tracks competitor prices for WooCommerce products.
+- [Catalog Checkup](https://github.com/kiajahan/catalog-checkup): a WordPress plugin that finds WooCommerce products customers cannot buy.
+
+What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 ## Credits
 
