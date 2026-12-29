@@ -1,26 +1,41 @@
 # Product Price Reader
 
-A small PHP library that reads the **price, currency and stock status** from the HTML of a product page.
+[![Latest release](https://img.shields.io/github/v/release/kiajahan/product-price-reader)](https://github.com/kiajahan/product-price-reader/releases/latest)
+[![Tests](https://github.com/kiajahan/product-price-reader/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/kiajahan/product-price-reader/actions/workflows/tests.yml)
+[![License GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](LICENSE)
 
-```php
-use Kiajahan\PriceReader\PriceReader;
+Read the **price, currency and availability** from product HTML. Supply a saved page or the response from your own HTTP client. The library makes no network requests and handles Persian digits, rial and toman.
 
-$result = PriceReader::read( $html );
+[Install](#install) · [Variants](#pages-with-several-variants) · [Result fields](#all-results) · [Command line](#command)
 
-$result->price;    // 129.99
-$result->currency; // "USD"
-$result->inStock;  // true, false, or null when the page doesn't say
-```
-
-- **You bring the HTML.** The library never downloads anything, so it works with any HTTP client, a queue or saved files.
-- **No dependencies.** PHP 7.4 or newer with the standard `dom` and `json` extensions.
-- **It would rather say "I don't know" than guess.** A bare `$` could be US, Canadian or Australian dollars, so the currency is `null` and you get the `$` to decide yourself.
+![Two HTML price tags produce a price of 129.99 USD. Availability is unknown because the page provides no stock information.](.github/media/demo.gif)
 
 ## Install
 
-```
+Use PHP 7.4+ with the `dom`, `json` and `libxml` extensions. No third-party PHP packages are required.
+
+```sh
 composer require kiajahan/product-price-reader
 ```
+
+## Read a price
+
+Save this as `example.php` beside your `vendor` directory and run `php example.php`.
+
+```php
+<?php
+use Kiajahan\PriceReader\PriceReader;
+
+require __DIR__ . '/vendor/autoload.php';
+
+$html = '<meta property="product:price:amount" content="129.99">
+         <meta property="product:price:currency" content="USD">';
+
+$result = PriceReader::read( $html );
+var_dump( $result->price, $result->currency, $result->inStock );
+```
+
+The result is `129.99`, `"USD"` and `null`. A missing stock status means availability is unknown. A bare `$` can represent several currencies, so the reader also leaves an ambiguous currency as `null` and preserves the symbol in `currencyText`.
 
 ## What it reads
 
@@ -104,6 +119,10 @@ If you download pages, follow each site's terms and its robots.txt, and don't se
 
 - [givetwice/product-info-fetcher](https://packagist.org/packages/givetwice/product-info-fetcher) downloads the page for you and also reads the description and images. It needs PHP 8.4.
 - [brick/structured-data](https://packagist.org/packages/brick/structured-data) reads any schema.org data, not only products.
+
+## Run the tests
+
+From a checkout of this repository, run `composer test` to check price extraction, currency handling and the public API. The [contributing guide](CONTRIBUTING.md#tests) also lists the individual PHP commands.
 
 ## Contributing
 
