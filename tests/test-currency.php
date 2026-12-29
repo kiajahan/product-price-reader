@@ -35,6 +35,22 @@ $detect = array(
 	'TL'     => 'TRY',
 	''       => null,
 	'dollar' => null,
+	'EUR'    => 'EUR',
+	'Eur'    => 'EUR',
+	// Three letters, but not a code: "KSh" is one currency, "lei" could be RON or MDL.
+	'KSh'    => 'KES',
+	'ksh'    => 'KES',
+	'KSH'    => 'KES',
+	'KES'    => 'KES',
+	'lei'    => null,
+	'Lei'    => null,
+	'LEI'    => null,
+	' lei '  => null,
+	'RON'    => 'RON',
+	'mdl'    => 'MDL',
+	// Not a currency we can name.
+	'12'     => null,
+	'euros'  => null,
 );
 foreach ( $detect as $in => $want ) {
 	check_eq( $want, Currency::normalize( $in ), 'detect "' . $in . '"' );
@@ -57,7 +73,10 @@ check_eq( 99.0, Currency::convert( 99, 'eur', 'EUR', array() ), 'same currency, 
 check_eq( 1.0, round( Currency::convert( 1050000, 'IRR', 'USD', array( 'IRT' => 1 / 105000 ) ), 6 ), 'rial to USD via a toman rate' );
 check_eq( 92.0, Currency::convert( 100, 'USD', 'EUR', array( 'USD' => 0.92 ) ), 'USD to EUR' );
 
-check_eq( 45, count( Currency::codes() ), '45 currencies listed' );
+check_eq( 48, count( Currency::codes() ), '48 currencies listed' );
+foreach ( array_keys( Currency::codes() ) as $code ) {
+	check_eq( $code, Currency::normalize( strtolower( $code ) ), "{$code} is read as itself" );
+}
 
 // A bare "$" or "¥" does not say which currency it is.
 check_eq( null, Currency::normalize( '$' ), 'bare $ is unknown' );

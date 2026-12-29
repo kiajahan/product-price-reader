@@ -40,6 +40,10 @@ foreach ( array( '€' => 'EUR', 'تومان' => 'IRT', 'usd' => 'USD', '$' => n
 	check_eq( array( 5.0, $code ), array( $r->price, $r->currency ), "currency written as {$text}" );
 }
 check_eq( '$', PriceReader::read( $offer( array( 'price' => '5', 'priceCurrency' => '$' ) ) )->currencyText, 'the unclear sign is still given' );
+$r = PriceReader::read( $offer( array( 'price' => '5', 'priceCurrency' => 'lei' ) ) );
+check_eq( array( 5.0, null, 'LEI' ), array( $r->price, $r->currency, $r->currencyText ), 'lei: the price and the text, but no guess' );
+$r = PriceReader::read( $offer( array( 'price' => '5', 'priceCurrency' => 'KSh' ) ) );
+check_eq( array( 5.0, 'KES', 'KSH' ), array( $r->price, $r->currency, $r->currencyText ), 'KSh is the Kenyan shilling' );
 
 // Variants.
 $shop = $page( 'shopify-style.html' );

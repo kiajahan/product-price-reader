@@ -66,6 +66,9 @@ final class Currency {
 			'BRL' => 'Brazilian real',
 			'MXN' => 'Mexican peso',
 			'ZAR' => 'South African rand',
+			'KES' => 'Kenyan shilling',
+			'RON' => 'Romanian leu',
+			'MDL' => 'Moldovan leu',
 		);
 	}
 
@@ -126,6 +129,7 @@ final class Currency {
 			'درهم'   => 'AED',
 			'RMB'    => 'CNY',
 			'TL'     => 'TRY',
+			'KSH'    => 'KES',
 		);
 		$upper = function_exists( 'mb_strtoupper' ) ? mb_strtoupper( $s, 'UTF-8' ) : strtoupper( $s );
 		if ( isset( $map[ $upper ] ) ) {
@@ -133,6 +137,10 @@ final class Currency {
 		}
 		if ( isset( $map[ $s ] ) ) {
 			return $map[ $s ];
+		}
+		// "lei" looks like a code, but Romania (RON) and Moldova (MDL) both write it.
+		if ( 'LEI' === $upper ) {
+			return null;
 		}
 		if ( preg_match( '/^[A-Z]{3}$/', $upper ) ) {
 			return $upper;

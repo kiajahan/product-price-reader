@@ -35,7 +35,19 @@ $result = PriceReader::read( $html );
 var_dump( $result->price, $result->currency, $result->inStock );
 ```
 
-The result is `129.99`, `"USD"` and `null`. A missing stock status means availability is unknown. A bare `$` can represent several currencies, so the reader also leaves an ambiguous currency as `null` and preserves the symbol in `currencyText`.
+The result is `129.99`, `"USD"` and `null`. A missing stock status means availability is unknown.
+
+### Known and unknown currencies
+
+`currency` is a code only when the page is clear. `currencyText` always keeps what the page's data says, in capital letters.
+
+| In the data | `currency` | Why |
+|---|---|---|
+| `usd`, `€`, `KSh` | `USD`, `EUR`, `KES` | A code, or a sign that means one currency |
+| `$`, `¥`, `lei` | `null` | Several currencies use it. `lei` is Romanian (`RON`) or Moldovan (`MDL`). |
+| nothing | `null`, and `currencyText` is `null` too | The page does not say. If toman or rial is printed next to the price, you get that. |
+
+Any other three letters are passed on as a code, so check `currency` against `Currency::codes()` if you need one from the list. When it is `null`, ask the user or use what you know about the shop.
 
 ## What it reads
 
