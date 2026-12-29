@@ -27,7 +27,7 @@ composer require kiajahan/product-price-reader
 In this order, using the first that has a price:
 
 1. schema.org product data in **JSON-LD**, including `@graph`, `AggregateOffer`, `ProductGroup` variants and price specifications
-2. **Meta tags**: `product:price:amount` and `og:price:amount`
+2. **Meta tags**: `product:price:amount` and `og:price:amount`, or `product:sale_price:amount` while the sale runs
 3. **Microdata**: `itemprop="price"`
 
 When an offer lists several prices, such as a list price and a sale price, you get the one customers pay now. Small mistakes in JSON-LD, such as a comma too many or a line break inside a text, are repaired; anything worse is skipped.
