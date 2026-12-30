@@ -70,7 +70,6 @@ $ok           = curl_exec( $ch );
 $status       = (int) curl_getinfo( $ch, CURLINFO_RESPONSE_CODE );
 $content_type = (string) curl_getinfo( $ch, CURLINFO_CONTENT_TYPE );
 $error        = curl_error( $ch );
-curl_close( $ch );
 
 if ( $too_large ) {
 	fwrite( STDERR, "The page could not be downloaded: it is larger than {$max_bytes} bytes.\n" );
